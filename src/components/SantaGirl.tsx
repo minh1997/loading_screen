@@ -56,8 +56,11 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
 
   let legFront = 0;
   let legBack = 0;
+  // góc vai (âm = vung ra trước) và góc khuỷu (âm = cẳng tay gập về phía trước)
   let armFront = 0;
   let armBack = 0;
+  let elbowFront = 0;
+  let elbowBack = 0;
   let bob = 0;
   let lean = 0;
   let hairSway = 0;
@@ -65,8 +68,11 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
   let headTilt = 0;
 
   if (leap > 0) {
-    armFront = -108 * leap; // vươn ra trước, không che mặt
-    armBack = -135 * leap;
+    // vươn thẳng tay ra trước để vồ (không che mặt), tay sau giơ cao lấy đà
+    armFront = -100 * leap;
+    elbowFront = -12 * leap;
+    armBack = -128 * leap;
+    elbowBack = -28 * leap;
     legFront = -35 * leap;
     legBack = 45 * leap;
     lean = 10 * leap;
@@ -75,8 +81,15 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
   } else if (running) {
     legFront = s * 38;
     legBack = -s * 38;
-    armFront = -s * 50;
-    armBack = s * 50;
+    // tay vung ngược pha với chân, khuỷu luôn gập nên cẳng tay đánh ngang ngực.
+    // Tay ra trước thì duỗi bớt (để găng không che mặt), tay ra sau thì gập sâu hơn.
+    // Cẳng tay trễ nhịp một chút so với cánh tay trên → chuyển động "vẩy" mềm.
+    const sLag = Math.sin(phi - 0.55);
+    armFront = -s * 34;
+    // tay sau: vung ra sau rộng và duỗi bớt để ló ra sau lưng, không bị thân che hết
+    armBack = s > 0 ? s * 62 : s * 34;
+    elbowFront = -64 + sLag * 16;
+    elbowBack = -58 + sLag * 22;
     bob = Math.abs(Math.sin(phi)) * 12;
     lean = 7;
     hairSway = Math.sin(phi * 2) * 3 + 4;
@@ -85,8 +98,10 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
     headTilt = Math.sin(phi * 2 - 0.9) * 2.2;
   } else {
     const breathe = Math.sin((frame / 50) * TAU);
-    armFront = -14 + breathe * 3;
-    armBack = 12 - breathe * 3;
+    armFront = -10 + breathe * 2.5;
+    armBack = 10 - breathe * 2.5;
+    elbowFront = -18 - breathe * 3;
+    elbowBack = -12 + breathe * 2;
     bob = (breathe + 1) * 1.5;
     hairSway = breathe * 1.5;
     tailSway = breathe * 4;
@@ -119,7 +134,7 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
       />
 
       {/* ---------- tay sau ---------- */}
-      <Arm x={-12} y={-74} angle={armBack} back />
+      <Arm x={-12} y={-71} shoulder={armBack} elbow={elbowBack} back />
 
       {/* ---------- chân ---------- */}
       <Leg x={-7} y={-26} angle={legBack} back />
@@ -164,7 +179,7 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
       <path d="M-9 -81 q1 5 0 11 M5 -79 q1 5 0 11 M19 -81 q1 5 0 11" stroke="#fff" strokeWidth={2.4} fill="none" opacity={0.8} />
 
       {/* ---------- tay trước ---------- */}
-      <Arm x={24} y={-74} angle={armFront} />
+      <Arm x={24} y={-71} shoulder={armFront} elbow={elbowFront} />
     </g>
   );
 };
@@ -241,27 +256,65 @@ const BackHair: React.FC<{ sway: number; turn: number }> = ({ sway, turn }) => {
   );
 };
 
-/** Tay áo choàng loe rộng, cổ tay viền lông, găng tay tròn. */
-const Arm: React.FC<{ x: number; y: number; angle: number; back?: boolean }> = ({ x, y, angle, back }) => (
-  <g transform={`translate(${x} ${y}) rotate(${angle})`}>
-    <path
-      d="M-7 -3 C-10 8 -14 20 -15 29 Q0 34 15 29 C13 19 9 8 7 -3 Q0 -7 -7 -3 Z"
-      fill={back ? C.coatDark : "url(#sg-coat)"}
-      stroke={C.coatLine}
-      strokeWidth={1.8}
-    />
-    {/* găng tay */}
-    <circle cx={0} cy={39} r={7.5} fill={back ? C.scarfDark : C.scarf} stroke={C.scarfDark} strokeWidth={1.6} />
-    <ellipse cx={6.5} cy={35} rx={3.2} ry={3.8} fill={back ? C.scarfDark : C.scarf} stroke={C.scarfDark} strokeWidth={1.4} />
-    {/* cổ tay lông */}
-    <path
-      d="M-16 27 Q0 23 16 27 C19 29 19 34 15 35 Q0 39 -15 35 C-19 34 -19 29 -16 27 Z"
-      fill={back ? C.furShade : C.fur}
-      stroke={C.furShade}
-      strokeWidth={1.4}
-    />
-  </g>
-);
+/**
+ * Tay áo choàng gồm 2 đoạn: cánh tay trên (xoay quanh vai) và cẳng tay (xoay quanh khuỷu).
+ * Vẽ 2 lượt – lượt đầu tô màu viền to hơn một chút, lượt sau tô màu chính – để hai đoạn
+ * liền một khối, không lộ đường nối ở khuỷu.
+ */
+const UPPER_LEN = 17;
+const UPPER_PATH = "M-6.5 -3 C-7.6 5 -7.8 12 -7.4 17 Q0 21.5 7.4 17 C7.8 12 7.6 5 6.5 -3 Q0 -6.5 -6.5 -3 Z";
+const FORE_PATH = "M-7.2 -3 C-8.6 4 -10.6 10 -12 15.5 Q0 20 12 15.5 C10.6 10 8.6 4 7.2 -3 Q0 -6 -7.2 -3 Z";
+const CUFF_PATH = "M-13 13.5 Q0 9.5 13 13.5 C16.5 15.5 16.5 20.5 12.5 21.5 Q0 25.5 -12.5 21.5 C-16.5 20.5 -16.5 15.5 -13 13.5 Z";
+
+const Arm: React.FC<{ x: number; y: number; shoulder: number; elbow: number; back?: boolean }> = ({
+  x,
+  y,
+  shoulder,
+  elbow,
+  back,
+}) => {
+  const sleeve = back ? C.coatDark : "url(#sg-coat)";
+  const mitten = back ? C.scarfDark : C.scarf;
+  const cuff = back ? C.furShade : C.fur;
+
+  const shape = (outline: boolean) => {
+    const fillOf = (f: string, line: string) => (outline ? line : f);
+    const sw = outline ? 3.6 : 0;
+    const strokeOf = (line: string) => (outline ? line : "none");
+    return (
+      <g>
+        {/* cánh tay trên */}
+        <path d={UPPER_PATH} fill={fillOf(sleeve, C.coatLine)} stroke={strokeOf(C.coatLine)} strokeWidth={sw} />
+        <g transform={`translate(0 ${UPPER_LEN - 2}) rotate(${elbow})`}>
+          {/* khớp khuỷu tròn để chỗ gập không bị gãy góc */}
+          <circle cx={0} cy={0} r={7.2} fill={fillOf(sleeve, C.coatLine)} stroke={strokeOf(C.coatLine)} strokeWidth={sw} />
+          {/* cẳng tay loe rộng */}
+          <path d={FORE_PATH} fill={fillOf(sleeve, C.coatLine)} stroke={strokeOf(C.coatLine)} strokeWidth={sw} />
+          {/* găng tay (ngón cái hướng về phía trước/lên trên) */}
+          <circle cx={0} cy={26} r={7.2} fill={fillOf(mitten, C.scarfDark)} stroke={strokeOf(C.scarfDark)} strokeWidth={sw * 0.8} />
+          <ellipse cx={6.2} cy={22.5} rx={3.1} ry={3.7} transform="rotate(-20 6.2 22.5)" fill={fillOf(mitten, C.scarfDark)} stroke={strokeOf(C.scarfDark)} strokeWidth={sw * 0.8} />
+          {/* cổ tay lông */}
+          <path d={CUFF_PATH} fill={fillOf(cuff, C.furShade)} stroke={strokeOf(C.furShade)} strokeWidth={sw * 0.8} />
+        </g>
+      </g>
+    );
+  };
+
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${shoulder})`}>
+      {shape(true)}
+      {shape(false)}
+      {/* nếp gấp nhẹ ở khuỷu khi gập sâu */}
+      <path
+        d="M-5 14 Q0 17.5 5 14"
+        stroke={C.coatLine}
+        strokeWidth={1.3}
+        fill="none"
+        opacity={Math.min(0.6, Math.abs(elbow) / 120)}
+      />
+    </g>
+  );
+};
 
 /** Chân ngắn, bốt tròn có viền lông. */
 const Leg: React.FC<{ x: number; y: number; angle: number; back?: boolean }> = ({ x, y, angle, back }) => (
