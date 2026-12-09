@@ -23,6 +23,8 @@ export interface GirlPose {
   y: number; // vị trí chân
   scale: number;
   facing: Facing;
+  /** Góc quay đầu: 0 = mặt nhìn thẳng màn hình, 1 = nghiêng 3/4 về hướng `facing`. */
+  turn: number;
   running: boolean;
   /** 0..1 – đang nhảy vồ (tay giơ lên) */
   leap: number;
@@ -48,6 +50,12 @@ export interface TargetPose {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ramp = (frame: number, input: number[], output: number[]) =>
+  interpolate(frame, input, output, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.quad) });
+
+/** Khi cô bé lật hướng, đầu quay qua chính diện rồi mới sang phía bên kia (không bị "giật"). */
+const turnThroughFront = (frame: number, base: number, flips: number[], halfWidth = 7) =>
+  flips.reduce((t, f) => t * ramp(Math.abs(frame - f), [0, halfWidth], [0, 1]), base);
 
 /** Nảy nhiều nhịp theo parabol giữa hai điểm. */
 const hop = (
@@ -154,6 +162,7 @@ export const getGirlPose = (frame: number): GirlPose => {
     y: GROUND_Y,
     scale: 1,
     facing: -1,
+    turn: 1,
     running: true,
     leap: 0,
     expression: "happy",
@@ -167,7 +176,9 @@ export const getGirlPose = (frame: number): GirlPose => {
   if (frame >= 500 && frame < 760) {
     const p = (frame - 500) / 260;
     const x = interpolate(p, [0, 1], [OFF_RIGHT, 760], { easing: Easing.out(Easing.quad) });
-    return { ...base, visible: true, x, facing: -1, stride: p > 0.85 ? 34 : 26 };
+    // chạy thì mặt nghiêng hẳn về phía trước, sắp dừng thì quay dần ra màn hình
+    const turn = ramp(frame, [725, 760], [1, 0.55]);
+    return { ...base, visible: true, x, facing: -1, turn, stride: p > 0.85 ? 34 : 26 };
   }
   // Đứng lại, ngó nghiêng tìm kiếm
   if (frame >= 760 && frame < 960) {
@@ -178,6 +189,9 @@ export const getGirlPose = (frame: number): GirlPose => {
     const bubble: GirlPose["bubble"] = frame < 885 ? "?" : "!";
     const bubbleStart = frame < 885 ? 770 : 885;
     const surprised = frame >= 885;
+    // ngó nghiêng: đầu hơi nghiêng; lúc giật mình thì quay gần như thẳng ra màn hình
+    const turnBase = ramp(frame, [878, 888, 898, 908], [0.55, 0.12, 0.12, 0.55]);
+    const turn = turnThroughFront(frame, turnBase, [800, 845, 900]);
     // nhún nhẹ khi giật mình
     const jumpP = clamp01((frame - 885) / 22);
     const y = GROUND_Y - (frame >= 885 && frame < 907 ? 4 * jumpP * (1 - jumpP) * 60 : 0);
@@ -187,6 +201,7 @@ export const getGirlPose = (frame: number): GirlPose => {
       x: 760,
       y,
       facing,
+      turn,
       running: false,
       expression: surprised ? "surprised" : "look",
       bubble: frame >= 770 && frame < 950 ? bubble : "",
@@ -205,6 +220,7 @@ export const getGirlPose = (frame: number): GirlPose => {
       x: leaping ? x + Math.sin(leapP * Math.PI) * 80 : x,
       y,
       facing: 1,
+      turn: ramp(frame, [960, 978], [0.55, 1]),
       leap: leaping ? Math.sin(leapP * Math.PI) : 0,
       running: !leaping,
       stride: 22,

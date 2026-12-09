@@ -62,6 +62,7 @@ export const CharacterLayer: React.FC<{ layer: "front" | "far"; target: TargetKi
                 stride={girl.stride}
                 leap={girl.leap}
                 expression={girl.expression}
+                turn={girl.turn}
               />
             </g>
             {girl.bubble && <Bubble pose={girl} />}
