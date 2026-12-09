@@ -6,12 +6,12 @@ import { SantaGirl } from "./SantaGirl";
 import { starPath } from "./Landscape";
 import { TargetDefs, TargetKind, TARGETS } from "./targets/Targets";
 
-/** Tỉ lệ cơ bản của nhân vật (cao ≈ 230 × 1.25 ≈ 290px ở 1080p). */
+/** Base character scale (height ≈ 232 × 1.25 ≈ 290px at 1080p). */
 const GIRL_SCALE = 1.25;
 const TRAIL_STEPS = 9;
 
 /**
- * Vẽ cô bé + mục tiêu cho một lớp ("front" = tiền cảnh, "far" = rượt đuổi thu nhỏ trên đồi xa).
+ * Draws the girl + target for one layer ("front" = foreground, "far" = miniature chase on the far hill).
  */
 export const CharacterLayer: React.FC<{ layer: "front" | "far"; target: TargetKind }> = ({ layer, target }) => {
   const frame = useCurrentFrame();
@@ -20,7 +20,7 @@ export const CharacterLayer: React.FC<{ layer: "front" | "far"; target: TargetKi
   const Target = TARGETS[target];
   const groundY = layer === "far" ? FAR_GROUND_Y : GROUND_Y;
 
-  // vệt lấp lánh phía sau mục tiêu
+  // sparkle trail behind the target
   const trail: React.ReactNode[] = [];
   if (tgt.visible && tgt.layer === layer) {
     for (let k = 1; k <= TRAIL_STEPS; k++) {
@@ -45,7 +45,7 @@ export const CharacterLayer: React.FC<{ layer: "front" | "far"; target: TargetKi
       <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ overflow: "visible" }}>
         <TargetDefs />
 
-        {/* bóng dưới chân */}
+        {/* ground shadows */}
         {girl.visible && girl.layer === layer && (
           <Shadow x={girl.x} groundY={groundY} height={groundY - girl.y} w={70 * GIRL_SCALE * girl.scale} />
         )}
@@ -69,7 +69,7 @@ export const CharacterLayer: React.FC<{ layer: "front" | "far"; target: TargetKi
           </>
         )}
         {trail}
-        {/* mục tiêu vẽ sau cùng để luôn nổi phía trước */}
+        {/* the target is drawn last so it always stays on top */}
         {tgt.visible && tgt.layer === layer && (
           <g
             transform={`translate(${tgt.x} ${tgt.y + 56 * tgt.scale}) scale(${tgt.scale * (1 + tgt.squash * 0.16)} ${
@@ -89,7 +89,7 @@ const Shadow: React.FC<{ x: number; groundY: number; height: number; w: number }
   return <ellipse cx={x} cy={groundY + 2} rx={w * k} ry={w * 0.18 * k} fill="#6d79b8" opacity={0.28 * k} />;
 };
 
-/** Bong bóng "?" / "!" bật ra phía trên đầu. */
+/** "?" / "!" speech bubble that pops up above her head. */
 const Bubble: React.FC<{ pose: GirlPose }> = ({ pose }) => {
   const pop = interpolate(pose.bubbleProgress, [0, 1], [0, 1], { easing: Easing.out(Easing.back(2.6)) });
   const s = GIRL_SCALE * pose.scale;

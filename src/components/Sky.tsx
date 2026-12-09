@@ -2,11 +2,11 @@ import React from "react";
 import { AbsoluteFill, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, HEIGHT, TAU, WIDTH } from "../constants";
 
-/** Bầu trời hoàng hôn mùa đông: gradient, trăng, sao lấp lánh, mây hồng trôi nhẹ. */
+/** Winter dusk sky: gradient, moon, twinkling stars, gently drifting pink clouds. */
 export const Sky: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const t = frame / durationInFrames; // 0..1, tuần hoàn
+  const t = frame / durationInFrames; // 0..1, periodic
 
   const stars = React.useMemo(
     () =>
@@ -51,7 +51,7 @@ export const Sky: React.FC = () => {
 
         <rect width={WIDTH} height={HEIGHT} fill="url(#sky)" />
 
-        {/* Trăng lưỡi liềm */}
+        {/* Crescent moon */}
         <circle cx={1500} cy={170} r={190} fill="url(#moonGlow)" />
         <mask id="crescent">
           <rect x={1400} y={70} width={200} height={200} fill="#000" />
@@ -64,7 +64,7 @@ export const Sky: React.FC = () => {
           <circle cx={1478} cy={140} r={6} fill="#f1dc9f" opacity={0.7} />
         </g>
 
-        {/* Sao lấp lánh */}
+        {/* Twinkling stars */}
         {stars.map((s, i) => {
           const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * TAU * s.n + s.ph));
           if (s.sparkle) {
@@ -82,7 +82,7 @@ export const Sky: React.FC = () => {
           return <circle key={i} cx={s.x} cy={s.y} r={s.r * 0.45} fill="#fff" opacity={tw} />;
         })}
 
-        {/* Mây hồng kiểu bậc thang (giống bản gốc) */}
+        {/* Layered pink clouds (like the original) */}
         <g transform={`translate(${sway} 0)`}>
           <Cloud x={-60} y={300} s={1.25} />
           <Cloud x={-120} y={70} s={0.8} flip />
@@ -97,7 +97,7 @@ export const Sky: React.FC = () => {
   );
 };
 
-/** Đám mây nhiều tầng bo tròn, đáy kéo dài thành vệt mỏng. */
+/** Rounded multi-tier cloud whose base stretches into a thin streak. */
 const Cloud: React.FC<{ x: number; y: number; s: number; flip?: boolean }> = ({ x, y, s, flip }) => {
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity={0.92}>

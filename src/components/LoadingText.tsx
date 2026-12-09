@@ -7,8 +7,8 @@ const FONT_URL = "https://fonts.googleapis.com/css2?family=Mountains+of+Christma
 export const TEXT_FONT = `"${FONT_FAMILY}", "Papyrus", "Comic Sans MS", cursive`;
 
 /**
- * Nạp font Google "Mountains of Christmas" (không cần cài thêm package).
- * Nếu không có mạng, sau 4 giây sẽ dùng font dự phòng thay vì treo render.
+ * Loads the Google font "Mountains of Christmas" (no extra package needed).
+ * Without network access, it falls back to the backup fonts after 4 seconds instead of blocking the render.
  */
 const useChristmasFont = () => {
   const [handle] = React.useState(() => delayRender("Loading Christmas font"));
@@ -38,13 +38,13 @@ const useChristmasFont = () => {
   }, [handle]);
 };
 
-/** Chữ "Now Loading": từng chữ cái gợn sóng + từng từ nhún nhảy luân phiên như bản gốc. */
+/** "Now Loading" text: letters ripple in a wave + words take turns hopping, like the original. */
 export const LoadingText: React.FC<{ text: string }> = ({ text }) => {
   useChristmasFont();
   const frame = useCurrentFrame();
   const words = text.split(" ");
 
-  // mỗi 150 frame có một từ nhảy (luân phiên). 150 chia hết 1800.
+  // every 150 frames one word hops (taking turns). 150 divides 1800.
   const HOP_PERIOD = 150;
   const cycle = Math.floor(frame / HOP_PERIOD);
   const local = frame % HOP_PERIOD;
@@ -66,7 +66,7 @@ export const LoadingText: React.FC<{ text: string }> = ({ text }) => {
         }}
       >
         {words.map((word, wi) => {
-          // nhảy kiểu "Lo-a-d-i-n-g" gợn lên lần lượt (giống bản gốc)
+          // letters hop up one after another, "Lo-a-d-i-n-g" style (like the original)
           const isHopping = wi === hoppingWord && local < 48;
           return (
             <div key={wi} style={{ display: "flex", position: "relative" }}>
@@ -101,7 +101,7 @@ export const LoadingText: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-/** Mũ Noel nhỏ đội nghiêng trên chữ cái đầu tiên. */
+/** Small Santa hat perched at an angle on the first letter. */
 const SantaHat: React.FC<{ frame: number }> = ({ frame }) => {
   const swing = Math.sin((frame / 90) * TAU) * 6;
   return (

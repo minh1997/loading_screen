@@ -10,8 +10,8 @@ const LAYER_CONFIG: Record<Layer, { count: number; size: [number, number]; cycle
 };
 
 /**
- * Tuyết rơi. Mỗi bông tuyết rơi đúng một số nguyên vòng trong toàn bộ video
- * nên video lặp lại không bị giật.
+ * Falling snow. Each flake falls a whole number of times over the full video,
+ * so the loop has no visible jump.
  */
 export const Snow: React.FC<{ layer: Layer }> = ({ layer }) => {
   const frame = useCurrentFrame();

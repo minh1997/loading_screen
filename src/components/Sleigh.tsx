@@ -5,7 +5,7 @@ import { HEIGHT, TAU, WIDTH } from "../constants";
 const START = 160;
 const END = 760;
 
-/** Bóng xe trượt tuyết + tuần lộc bay ngang qua mặt trăng (chi tiết nhỏ cho vui). */
+/** Silhouette of a sleigh + reindeer flying across the moon (a small fun detail). */
 export const Sleigh: React.FC = () => {
   const frame = useCurrentFrame();
   if (frame < START || frame > END) return null;
@@ -19,7 +19,7 @@ export const Sleigh: React.FC = () => {
         <g transform={`translate(${x} ${y}) scale(0.55)`} opacity={0.85}>
           {[0, 1, 2].map((i) => (
             <g key={i} transform={`translate(${i * -70} ${Math.sin((frame / 8) * TAU + i) * 4})`}>
-              {/* tuần lộc */}
+              {/* reindeer */}
               <ellipse cx={0} cy={0} rx={26} ry={11} fill={fill} />
               <path d="M-22 -4 L-34 -20 L-28 -22 L-18 -8 Z" fill={fill} />
               <circle cx={-34} cy={-22} r={7} fill={fill} />
@@ -34,9 +34,9 @@ export const Sleigh: React.FC = () => {
               {i === 2 && <circle cx={-41} cy={-22} r={4} fill="#ff4a5a" />}
             </g>
           ))}
-          {/* dây cương */}
+          {/* reins */}
           <path d="M40 0 Q-20 10 -150 0" stroke={fill} strokeWidth={2} fill="none" transform="translate(150 0)" />
-          {/* xe trượt */}
+          {/* sleigh */}
           <g transform="translate(130 4)">
             <path d="M-30 -24 L46 -24 Q60 -24 60 -6 L60 8 L-24 8 Q-40 8 -38 -8 Z" fill={fill} />
             <path d="M-46 20 L62 20 Q78 20 78 4" stroke={fill} strokeWidth={5} fill="none" strokeLinecap="round" />

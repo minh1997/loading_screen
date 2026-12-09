@@ -1,64 +1,65 @@
 # Now Loading – Christmas edition 🎄
 
-Màn hình loading 30 giây (1920×1080, 60fps, lặp liền mạch) làm bằng [Remotion](https://www.remotion.dev/).
-Toàn bộ hình ảnh là SVG vẽ bằng code — không cần ảnh ngoài.
+A 30-second loading screen (1920×1080, 60fps, seamless loop) made with [Remotion](https://www.remotion.dev/).
+Every visual is an SVG drawn in code — no external images needed.
 
-Cô bé chibi tóc nâu (mắt "><", má hồng) mặc áo choàng Santa, đội mũ Noel, quàng khăn xanh,
-rượt theo một **ngôi sao vàng biết cười** qua ngôi làng tuyết lúc hoàng hôn.
+A brown-haired chibi girl ("><" eyes, rosy cheeks) in a Santa coat, Santa hat and green scarf
+chases a **smiling golden star** through a snowy village at dusk.
 
-## Chạy
+## Running
 
 ```bash
 npm install
-npm run dev          # mở Remotion Studio để xem & chỉnh
-npm run render       # xuất out/loading.mp4
+npm run dev          # open Remotion Studio to preview & tweak
+npm run render       # export out/loading.mp4
 ```
 
-Các lệnh khác:
+Other commands:
 
-| Lệnh | Kết quả |
+| Command | Result |
 | --- | --- |
-| `npm run render:gingerbread` | Cô bé đuổi theo **bánh quy gừng** |
-| `npm run render:present` | Cô bé đuổi theo **hộp quà** nhảy tưng tưng |
-| `npm run render:webm` | Xuất WebM (VP9) – nhẹ, hợp để nhúng web |
-| `npm run still` | Xuất 1 khung hình PNG |
+| `npm run render:gingerbread` | The girl chases a **gingerbread cookie** |
+| `npm run render:present` | The girl chases a bouncing **gift box** |
+| `npm run render:webm` | Export WebM (VP9) – lightweight, good for embedding on the web |
+| `npm run still` | Export a single PNG frame |
+| `npm run typecheck` | Type-check the project with `tsc` |
 
-Có thể đổi props trực tiếp trong Studio: `target` (`star` / `gingerbread` / `present`) và `text`.
+Props can be changed directly in the Studio: `target` (`star` / `gingerbread` / `present`) and `text`.
 
-## Kịch bản (frame @60fps)
+## Storyboard (frames @60fps)
 
-| Frame | Diễn biến |
+| Frames | What happens |
 | --- | --- |
-| 0 – 120 | Cảnh tĩnh, tuyết rơi, xe trượt tuyết của ông già Noel bay qua mặt trăng |
-| 120 – 500 | Ngôi sao rơi xuống từ góc phải, nảy sang trái rồi biến mất |
-| 500 – 760 | Cô bé chạy vào từ bên phải đuổi theo |
-| 760 – 900 | Mất dấu, ngó trái ngó phải, hiện "?" |
-| 830 – 960 | Ngôi sao quay lại, nhảy vọt qua đầu → "!" |
-| 960 – 1420 | Rượt đuổi sang phải, có một cú nhảy vồ hụt |
-| 1480 – 1800 | Rượt đuổi thu nhỏ trên ngọn đồi phía xa |
+| 0 – 120 | Still scene, falling snow; Santa's sleigh flies across the moon |
+| 120 – 500 | The star drops in from the right, bounces to the left and disappears |
+| 500 – 760 | The girl runs in from the right, chasing it |
+| 760 – 900 | She loses track of it, looks left and right, a "?" appears |
+| 830 – 960 | The star comes back and leaps over her head → "!" |
+| 960 – 1420 | Chase to the right, including one missed pounce |
+| 1480 – 1800 | Miniature chase on the far hill |
 
-Chỉnh thời gian/quỹ đạo trong `src/timeline.ts`.
+Tweak timings and trajectories in `src/timeline.ts`.
 
-## Cấu trúc
+## Structure
 
 ```
 src/
-  index.ts / Root.tsx        đăng ký composition "LoadingScreen"
-  LoadingScreen.tsx          ghép các lớp cảnh
-  constants.ts               kích thước, màu, đường mặt đất
-  timeline.ts                quỹ đạo của cô bé và mục tiêu theo frame
+  index.ts / Root.tsx        registers the "LoadingScreen" composition
+  LoadingScreen.tsx          stacks the scene layers
+  constants.ts               sizes, colors, ground lines
+  timeline.ts                per-frame poses of the girl and the target
   components/
-    Sky.tsx                  trời hoàng hôn, trăng, sao, mây hồng
-    Sleigh.tsx               bóng xe trượt tuyết + tuần lộc
-    Landscape.tsx            núi, làng, cây thông Noel, bãi tuyết, dây đèn
-    Snow.tsx                 tuyết rơi 2 lớp (lặp liền mạch)
-    LoadingText.tsx          chữ "Now Loading" nhún nhảy + mũ Noel
-    SantaGirl.tsx            nhân vật chibi (SVG, có tư thế chạy / đứng / nhảy)
-    Characters.tsx           đặt nhân vật, bóng, vệt lấp lánh, bong bóng ?/!
-    targets/Targets.tsx      ngôi sao / bánh quy gừng / hộp quà
+    Sky.tsx                  dusk sky, moon, stars, pink clouds
+    Sleigh.tsx               sleigh + reindeer silhouette
+    Landscape.tsx            mountains, village, Christmas trees, snowfield, string lights
+    Snow.tsx                 two layers of falling snow (seamless loop)
+    LoadingText.tsx          bouncing "Now Loading" text + Santa hat
+    SantaGirl.tsx            the chibi character (SVG; run / stand / pounce poses, head turn)
+    Characters.tsx           places the characters, shadows, sparkle trail, ?/! bubbles
+    targets/Targets.tsx      star / gingerbread cookie / gift box
 ```
 
-## Ghi chú
+## Notes
 
-- Font chữ "Mountains of Christmas" được tải từ Google Fonts khi render; nếu máy không có mạng sẽ tự dùng font dự phòng sau 4 giây.
-- Mọi chuyển động lặp (tuyết, sao, đèn, mây) có chu kỳ chia hết cho 1800 frame nên video lặp vô hạn không bị giật.
+- The "Mountains of Christmas" font is loaded from Google Fonts at render time; without network access it falls back to a backup font after 4 seconds.
+- Every looping motion (snow, stars, lights, clouds) has a period that divides 1800 frames, so the video loops forever without a visible jump.

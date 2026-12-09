@@ -9,9 +9,9 @@ import { CharacterLayer } from "./components/Characters";
 import type { TargetKind } from "./components/targets/Targets";
 
 export interface LoadingScreenProps extends Record<string, unknown> {
-  /** Thứ mà cô bé đuổi theo: "star" (mặc định), "gingerbread" hoặc "present" */
+  /** What the girl chases: "star" (default), "gingerbread" or "present" */
   target: TargetKind;
-  /** Dòng chữ ở giữa màn hình */
+  /** Text shown in the middle of the screen */
   text: string;
 }
 

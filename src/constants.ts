@@ -1,12 +1,12 @@
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
 export const FPS = 60;
-/** 30 giây, lặp liền mạch (mọi chuyển động tuần hoàn đều chia hết cho DURATION). */
+/** 30 seconds, loops seamlessly (every periodic motion divides DURATION evenly). */
 export const DURATION = 1800;
 
-/** Đường mặt đất (chân nhân vật chạm vào đây) */
+/** Ground line (where the characters' feet touch) */
 export const GROUND_Y = 985;
-/** Đường đồi phía xa – dùng cho cảnh rượt đuổi nhỏ ở hậu cảnh */
+/** Far hill line – used for the small background chase */
 export const FAR_GROUND_Y = 812;
 
 export const TAU = Math.PI * 2;

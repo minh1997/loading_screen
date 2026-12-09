@@ -9,7 +9,7 @@ interface TargetDrawProps {
   rotation: number;
 }
 
-/** Ngôi sao vàng biết cười – lăn tròn và để lại vệt lấp lánh. Mặc định. */
+/** Smiling golden star – rolls along and leaves a sparkle trail. The default. */
 export const LuckyStar: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
   const pulse = 1 + Math.sin((frame / 20) * TAU) * 0.06;
   return (
@@ -18,7 +18,7 @@ export const LuckyStar: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
       <g transform={`rotate(${rotation})`}>
         <path d={starPath(0, 0, 58, 27)} fill="url(#starFill)" stroke="#e39a00" strokeWidth={5} strokeLinejoin="round" />
         <path d={starPath(0, 0, 42, 20)} fill="none" stroke="#fff6c2" strokeWidth={3} strokeLinejoin="round" opacity={0.7} />
-        {/* mặt dễ thương */}
+        {/* cute face */}
         <ellipse cx={-11} cy={-2} rx={4.5} ry={6.5} fill="#5a3a1a" />
         <ellipse cx={11} cy={-2} rx={4.5} ry={6.5} fill="#5a3a1a" />
         <circle cx={-9.5} cy={-5} r={1.8} fill="#fff" />
@@ -31,7 +31,7 @@ export const LuckyStar: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
   );
 };
 
-/** Bánh quy gừng chạy trốn. */
+/** Runaway gingerbread cookie. */
 export const Gingerbread: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
   const tilt = Math.sin((rotation * Math.PI) / 180) * 12;
   const run = Math.sin((frame / 6) * Math.PI);
@@ -40,7 +40,7 @@ export const Gingerbread: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
   return (
     <g transform={`rotate(${tilt})`}>
       <circle r={80} fill="url(#targetGlow)" opacity={0.5} />
-      {/* chân */}
+      {/* legs */}
       <g transform={`translate(-12 26) rotate(${run * 30})`}>
         <rect x={-10} y={0} width={20} height={34} rx={10} fill={body} stroke={edge} strokeWidth={3} />
       </g>
@@ -54,10 +54,10 @@ export const Gingerbread: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
       <g transform={`translate(26 -8) rotate(${-70 + run * 25})`}>
         <rect x={-10} y={0} width={20} height={32} rx={10} fill={body} stroke={edge} strokeWidth={3} />
       </g>
-      {/* thân + đầu */}
+      {/* body + head */}
       <rect x={-28} y={-22} width={56} height={58} rx={24} fill={body} stroke={edge} strokeWidth={3} />
       <circle cx={0} cy={-40} r={27} fill={body} stroke={edge} strokeWidth={3} />
-      {/* mặt + kem trang trí */}
+      {/* face + icing decorations */}
       <circle cx={-9} cy={-45} r={4} fill="#3a2416" />
       <circle cx={9} cy={-45} r={4} fill="#3a2416" />
       <path d="M-9 -33 Q0 -25 9 -33" stroke="#fff" strokeWidth={3.5} strokeLinecap="round" fill="none" />
@@ -70,7 +70,7 @@ export const Gingerbread: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
   );
 };
 
-/** Hộp quà nhảy tưng tưng, nắp bật lên mỗi lần chạm đất. */
+/** Bouncing gift box; the lid pops up every time it lands. */
 export const Present: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
   const tilt = Math.sin((rotation * Math.PI) / 180) * 14;
   const lid = Math.max(0, Math.sin((frame / 10) * Math.PI)) * 10;
@@ -83,12 +83,12 @@ export const Present: React.FC<TargetDrawProps> = ({ frame, rotation }) => {
       <g transform={`translate(0 ${-lid})`}>
         <rect x={-54} y={-46} width={108} height={24} rx={6} fill="#ef5060" stroke="#a51f30" strokeWidth={4} />
         <rect x={-9} y={-46} width={18} height={24} fill="#ffd34d" stroke="#d99a00" strokeWidth={2} />
-        {/* nơ */}
+        {/* bow */}
         <path d="M0 -46 Q-36 -84 -38 -54 Q-30 -40 0 -46 Z" fill="#ffd34d" stroke="#d99a00" strokeWidth={3} />
         <path d="M0 -46 Q36 -84 38 -54 Q30 -40 0 -46 Z" fill="#ffd34d" stroke="#d99a00" strokeWidth={3} />
         <circle cx={0} cy={-47} r={8} fill="#ffe27a" stroke="#d99a00" strokeWidth={3} />
       </g>
-      {/* mắt tinh nghịch */}
+      {/* mischievous eyes */}
       <ellipse cx={-22} cy={8} rx={4.5} ry={6} fill="#3a1820" />
       <ellipse cx={22} cy={8} rx={4.5} ry={6} fill="#3a1820" />
       <path d="M-6 20 Q0 26 6 20" stroke="#3a1820" strokeWidth={3} strokeLinecap="round" fill="none" />

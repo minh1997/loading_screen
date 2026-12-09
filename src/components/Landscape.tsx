@@ -4,14 +4,14 @@ import { COLORS, HEIGHT, TAU, WIDTH } from "../constants";
 
 const BULB_COLORS = ["#ff5a6e", "#ffd34d", "#5fd38d", "#6fb7ff", "#ff9bd2"];
 
-/** Đèn nhấp nháy: chu kỳ 90 frame (chia hết 1800 → lặp liền mạch). */
+/** Blinking bulbs: 90-frame cycle (divides 1800 → seamless loop). */
 const bulbOn = (frame: number, i: number) => {
   const phase = (Math.floor(frame / 30) + i) % 3;
   return phase !== 0;
 };
 
 /* ------------------------------------------------------------------ */
-/* Hậu cảnh: núi tuyết, làng nhỏ, cây thông Noel lớn, ngọn đồi xa       */
+/* Background: snowy mountains, small village, big Christmas tree, far hill */
 /* ------------------------------------------------------------------ */
 export const FarLandscape: React.FC = () => {
   const frame = useCurrentFrame();
@@ -41,26 +41,26 @@ export const FarLandscape: React.FC = () => {
           </radialGradient>
         </defs>
 
-        {/* Dãy núi xa */}
+        {/* Distant mountain range */}
         <path
           d="M0 760 L0 690 L120 640 L210 670 L330 590 L450 660 L560 620 L700 700 L820 650 L960 720 L1100 660 L1230 700 L1360 610 L1480 660 L1600 600 L1740 670 L1840 630 L1920 660 L1920 760 Z"
           fill="url(#mtn)"
           opacity={0.75}
         />
-        {/* Tuyết trên đỉnh núi */}
+        {/* Snow caps */}
         <path
           d="M330 590 L300 604 L318 608 L334 600 L350 612 L372 604 Z M1360 610 L1334 624 L1352 628 L1366 620 L1382 630 L1398 624 Z M1600 600 L1574 614 L1592 618 L1606 610 L1624 620 L1640 612 Z"
           fill="#fff"
           opacity={0.8}
         />
 
-        {/* Đồi có làng */}
+        {/* Village hill */}
         <path
           d="M0 820 L0 770 Q240 735 520 760 Q760 780 980 770 Q1260 756 1500 772 Q1720 786 1920 760 L1920 820 Z"
           fill="url(#villageHill)"
         />
 
-        {/* Nhà ở làng */}
+        {/* Village houses */}
         {[
           { x: 90, s: 0.9, c: "#b45a6a" },
           { x: 600, s: 0.75, c: "#7c6aa8" },
@@ -73,10 +73,10 @@ export const FarLandscape: React.FC = () => {
           <House key={i} x={h.x} y={790} s={h.s} color={h.c} frame={frame} i={i} />
         ))}
 
-        {/* Cây thông Noel lớn của làng */}
+        {/* The village's big Christmas tree */}
         <ChristmasTree x={330} y={800} s={1} frame={frame} />
 
-        {/* Ngọn đồi xa – đường chạy của cảnh rượt đuổi thu nhỏ (y ≈ 812) */}
+        {/* Far hill – running track for the miniature chase (y ≈ 812) */}
         <path
           d="M0 1080 L0 816 Q300 806 620 812 Q960 818 1300 810 Q1640 804 1920 814 L1920 1080 Z"
           fill="url(#farHill)"
@@ -105,22 +105,22 @@ const House: React.FC<{ x: number; y: number; s: number; color: string; frame: n
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <circle cx={0} cy={-34} r={58} fill="url(#windowGlow)" opacity={0.55 * flicker} />
-      {/* ống khói */}
+      {/* chimney */}
       <rect x={14} y={-92} width={14} height={30} fill="#5b4a6e" />
       <rect x={11} y={-96} width={20} height={8} rx={3} fill="#fff" />
-      {/* thân nhà */}
+      {/* walls */}
       <rect x={-40} y={-60} width={80} height={60} fill={color} />
       <rect x={-40} y={-60} width={80} height={60} fill="#2b2050" opacity={0.18} />
-      {/* mái */}
+      {/* roof */}
       <path d="M-52 -56 L0 -100 L52 -56 Z" fill="#5b4a6e" />
       <path d="M-56 -54 Q-30 -62 0 -104 Q30 -62 56 -54 Q50 -48 40 -54 Q20 -46 0 -84 Q-20 -46 -40 -54 Q-50 -48 -56 -54 Z" fill="#fff" />
-      {/* cửa sổ ấm áp */}
+      {/* warm windows */}
       <rect x={-28} y={-44} width={18} height={18} rx={2} fill={COLORS.warmLight} opacity={flicker} />
       <rect x={10} y={-44} width={18} height={18} rx={2} fill={COLORS.warmLight} opacity={flicker} />
       <path d="M-19 -44 V-26 M-28 -35 H-10 M19 -44 V-26 M10 -35 H28" stroke={color} strokeWidth={2} />
-      {/* cửa */}
+      {/* door */}
       <rect x={-8} y={-22} width={16} height={22} rx={6} fill="#4a3150" />
-      {/* vòng nguyệt quế nhỏ */}
+      {/* small wreath */}
       <circle cx={0} cy={-14} r={4} fill="none" stroke="#3aa36a" strokeWidth={2.2} />
     </g>
   );
@@ -133,7 +133,7 @@ export const ChristmasTree: React.FC<{ x: number; y: number; s: number; frame: n
     { w: 100, top: -262, bottom: -170 },
   ];
   const lights: { x: number; y: number }[] = [];
-  // dây đèn quấn chéo
+  // diagonal string of lights
   for (let row = 0; row < 5; row++) {
     for (let k = 0; k < 6; k++) {
       const yy = -40 - row * 44 - k * 4;
@@ -157,7 +157,7 @@ export const ChristmasTree: React.FC<{ x: number; y: number; s: number; frame: n
             fill={COLORS.pineDark}
             opacity={0.45}
           />
-          {/* tuyết đọng */}
+          {/* snow resting on the branches */}
           <path
             d={`M${-t.w / 2 + 6} ${t.bottom - 2} Q${-t.w / 4} ${t.bottom - 14} 0 ${t.bottom - 6} Q${t.w / 4} ${t.bottom - 16} ${t.w / 2 - 6} ${t.bottom - 3} Q${t.w / 4} ${t.bottom + 4} 0 ${t.bottom + 6} Q${-t.w / 4} ${t.bottom + 4} ${-t.w / 2 + 6} ${t.bottom - 2} Z`}
             fill="#fff"
@@ -175,7 +175,7 @@ export const ChristmasTree: React.FC<{ x: number; y: number; s: number; frame: n
           </g>
         );
       })}
-      {/* ngôi sao trên đỉnh */}
+      {/* tree-top star */}
       <circle cx={0} cy={-270} r={40 * glow} fill="url(#treeStarGlow)" opacity={0.9} />
       <path d={starPath(0, -270, 18, 8)} fill="#ffe066" stroke="#f2a900" strokeWidth={2} />
     </g>
@@ -193,7 +193,7 @@ export const starPath = (cx: number, cy: number, R: number, r: number, points = 
 };
 
 /* ------------------------------------------------------------------ */
-/* Tiền cảnh: bãi tuyết cong, cây thông hai bên                        */
+/* Foreground: curved snowfield, pine trees on both sides               */
 /* ------------------------------------------------------------------ */
 export const NearGround: React.FC = () => {
   const frame = useCurrentFrame();
@@ -212,14 +212,14 @@ export const NearGround: React.FC = () => {
             <stop offset="1" stopColor="#ffd9e6" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {/* mặt tuyết hình vòm như bản gốc */}
+        {/* domed snow surface, like the original */}
         <path d="M0 1080 L0 910 Q620 852 1060 868 Q1560 884 1920 924 L1920 1080 Z" fill="url(#ground)" />
         <path d="M0 910 Q620 852 1060 868 Q1560 884 1920 924" stroke="url(#groundShine)" strokeWidth={10} fill="none" />
-        {/* gợn tuyết */}
+        {/* snow ripples */}
         <path d="M180 1010 Q360 990 560 1004" stroke="#c4cdef" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.7} />
         <path d="M1240 1040 Q1460 1018 1700 1036" stroke="#c4cdef" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.7} />
         <path d="M760 1060 Q900 1048 1040 1058" stroke="#c4cdef" strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.6} />
-        {/* lấp lánh trên tuyết */}
+        {/* sparkles on the snow */}
         {[220, 470, 830, 1120, 1390, 1650, 1830].map((x, i) => {
           const o = 0.5 + 0.5 * Math.sin((frame / 1800) * TAU * (5 + i) + i * 1.7);
           return <path key={i} d={starPath(x, 940 + (i % 3) * 40, 7, 1.8, 4)} fill="#fff" opacity={o} />;
@@ -253,7 +253,7 @@ const Pine: React.FC<{ x: number; y: number; s: number; frame: number; seed: num
             d={`M${-t.w / 2 + 4} ${t.bottom - 1} Q${-t.w / 4} ${t.bottom - 16} 0 ${t.bottom - 8} Q${t.w / 4} ${t.bottom - 18} ${t.w / 2 - 4} ${t.bottom - 2} Q${t.w / 4} ${t.bottom + 6} 0 ${t.bottom + 8} Q${-t.w / 4} ${t.bottom + 6} ${-t.w / 2 + 4} ${t.bottom - 1} Z`}
             fill="#fff"
           />
-          {/* vài bóng đèn nhỏ */}
+          {/* a few small bulbs */}
           {[-0.28, 0.05, 0.32].map((k, j) => {
             const idx = seed * 7 + i * 3 + j;
             const on = bulbOn(frame, idx);
@@ -275,7 +275,7 @@ const Pine: React.FC<{ x: number; y: number; s: number; frame: number; seed: num
 };
 
 /* ------------------------------------------------------------------ */
-/* Dây đèn treo phía trên khung hình                                   */
+/* String of lights hanging across the top of the frame                 */
 /* ------------------------------------------------------------------ */
 export const Garland: React.FC = () => {
   const frame = useCurrentFrame();

@@ -3,14 +3,14 @@ import { TAU } from "../constants";
 import type { Expression } from "../timeline";
 
 /**
- * Cô bé chibi (tóc nâu dài, mái bằng, mắt "><", má hồng) – phiên bản Giáng sinh:
- * áo choàng Santa đỏ viền lông trắng, mũ Noel, khăn quàng xanh, găng tay và bốt nâu.
+ * Chibi girl (long brown hair, blunt bangs, "><" eyes, rosy cheeks) – Christmas version:
+ * red Santa coat with white fur trim, Santa hat, green scarf, mittens and brown boots.
  *
- * Phong cách: mọi đường nét đều là đường cong (Q/C), viền mảnh có màu thay vì đen,
- * tô gradient nhẹ và má hồng mờ để nhân vật trông tròn, mềm.
+ * Style: every outline is a curve (Q/C), with thin colored strokes instead of black ones,
+ * soft gradients and blurred blush so the character looks round and soft.
  *
- * Toạ độ: gốc (0,0) là điểm giữa hai bàn chân, nhìn sang phải (+x).
- * Cao khoảng 232 đơn vị (tính cả mũ).
+ * Coordinates: origin (0,0) is between the feet, facing right (+x).
+ * About 232 units tall (including the hat).
  */
 
 const C = {
@@ -46,7 +46,7 @@ export interface SantaGirlProps {
   stride: number;
   leap: number;
   expression: Expression;
-  /** Góc quay đầu: 0 = nhìn thẳng màn hình, 1 = nghiêng 3/4 về hướng đang nhìn (+x). */
+  /** Head turn: 0 = looks straight at the viewer, 1 = 3/4 view toward the facing direction (+x). */
   turn: number;
 }
 
@@ -56,7 +56,7 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
 
   let legFront = 0;
   let legBack = 0;
-  // góc vai (âm = vung ra trước) và góc khuỷu (âm = cẳng tay gập về phía trước)
+  // shoulder angle (negative = swing forward) and elbow angle (negative = forearm bends forward)
   let armFront = 0;
   let armBack = 0;
   let elbowFront = 0;
@@ -68,7 +68,7 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
   let headTilt = 0;
 
   if (leap > 0) {
-    // vươn thẳng tay ra trước để vồ (không che mặt), tay sau giơ cao lấy đà
+    // front arm reaches straight out for the pounce (without covering the face), back arm swings up for momentum
     armFront = -100 * leap;
     elbowFront = -12 * leap;
     armBack = -128 * leap;
@@ -81,12 +81,12 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
   } else if (running) {
     legFront = s * 38;
     legBack = -s * 38;
-    // tay vung ngược pha với chân, khuỷu luôn gập nên cẳng tay đánh ngang ngực.
-    // Tay ra trước thì duỗi bớt (để găng không che mặt), tay ra sau thì gập sâu hơn.
-    // Cẳng tay trễ nhịp một chút so với cánh tay trên → chuyển động "vẩy" mềm.
+    // arms swing opposite to the legs; elbows stay bent so the forearms pump across the chest.
+    // The forward arm straightens a little (so the mitten doesn't cover the face), the back arm bends more.
+    // The forearm lags slightly behind the upper arm → a soft follow-through motion.
     const sLag = Math.sin(phi - 0.55);
     armFront = -s * 34;
-    // tay sau: vung ra sau rộng và duỗi bớt để ló ra sau lưng, không bị thân che hết
+    // back arm: swings far back and straightens so it peeks out behind the body instead of being fully hidden
     armBack = s > 0 ? s * 62 : s * 34;
     elbowFront = -64 + sLag * 16;
     elbowBack = -58 + sLag * 22;
@@ -94,7 +94,7 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
     lean = 7;
     hairSway = Math.sin(phi * 2) * 3 + 4;
     tailSway = Math.sin(phi * 2) * 10 + 8;
-    // đầu nảy trễ nhịp một chút so với thân → bớt cứng
+    // the head bobs slightly behind the body's rhythm → less stiff
     headTilt = Math.sin(phi * 2 - 0.9) * 2.2;
   } else {
     const breathe = Math.sin((frame / 50) * TAU);
@@ -114,10 +114,10 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
     <g transform={`translate(0 ${-bob}) rotate(${lean} 0 -20)`} strokeLinejoin="round" strokeLinecap="round">
       <GirlDefs />
 
-      {/* ---------- tóc sau (khối lớn, ngọn tóc bay theo chuyển động) ---------- */}
+      {/* ---------- back hair (large mass, tips flow with the motion) ---------- */}
       <BackHair sway={hairSway} turn={turn} />
 
-      {/* ---------- đuôi khăn quàng bay phía sau ---------- */}
+      {/* ---------- scarf tail flowing behind ---------- */}
       <path
         d={`M-4 -80 C-22 ${-86 + scarfWave(0)} -40 ${-82 + scarfWave(0.8)} -58 ${-80 + scarfWave(1.2)}
             C-60 ${-74 + scarfWave(1.2)} -59 ${-69 + scarfWave(1.2)} -56 ${-64 + scarfWave(1.2)}
@@ -133,29 +133,29 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
         fill="none"
       />
 
-      {/* ---------- tay sau ---------- */}
+      {/* ---------- back arm ---------- */}
       <Arm x={-12} y={-71} shoulder={armBack} elbow={elbowBack} back />
 
-      {/* ---------- chân ---------- */}
+      {/* ---------- legs ---------- */}
       <Leg x={-7} y={-26} angle={legBack} back />
       <Leg x={8} y={-26} angle={legFront} />
 
-      {/* ---------- áo choàng Santa (dáng chuông) ---------- */}
+      {/* ---------- Santa coat (bell shape) ---------- */}
       <path
         d="M-18 -82 C-28 -68 -36 -46 -42 -28 Q4 -18 50 -28 C44 -46 38 -68 30 -82 Q6 -88 -18 -82 Z"
         fill="url(#sg-coat)"
         stroke={C.coatLine}
         strokeWidth={1.8}
       />
-      {/* bóng mềm phía sau thân */}
+      {/* soft shading on the back of the body */}
       <path d="M-18 -82 C-28 -68 -36 -46 -42 -28 Q-28 -24 -14 -22 C-18 -44 -16 -66 -8 -84 Z" fill={C.coatDark} opacity={0.35} />
-      {/* thắt lưng */}
+      {/* belt */}
       <path d="M-35 -48 Q6 -40 44 -48 Q46 -44 45 -40 Q6 -32 -37 -40 Q-37 -44 -35 -48 Z" fill="#3a2f3e" />
       <rect x={8} y={-48} width={13} height={11} rx={3.5} fill="none" stroke={C.gold} strokeWidth={3} />
-      {/* viền lông dọc trước ngực */}
+      {/* vertical fur trim down the front */}
       <path d="M15 -78 C16 -62 17 -46 17 -28" stroke={C.fur} strokeWidth={8} fill="none" />
       <path d="M19 -76 C20 -60 21 -46 21 -30" stroke={C.furShade} strokeWidth={1.6} fill="none" opacity={0.8} />
-      {/* gấu áo lông phồng */}
+      {/* puffy fur hem */}
       <path
         d="M-46 -33 Q4 -22 54 -33 C60 -29 59 -18 52 -15 Q4 -5 -42 -15 C-50 -17 -52 -29 -46 -33 Z"
         fill={C.fur}
@@ -164,12 +164,12 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
       />
       <path d="M-40 -19 Q4 -10 48 -19" stroke={C.furShade} strokeWidth={3} fill="none" opacity={0.7} />
 
-      {/* ---------- đầu ---------- */}
+      {/* ---------- head ---------- */}
       <g transform={`rotate(${headTilt} 6 -78)`}>
         <Head expression={expression} hairSway={hairSway} tailSway={tailSway} turn={turn} />
       </g>
 
-      {/* ---------- khăn quàng cổ ---------- */}
+      {/* ---------- scarf ---------- */}
       <path
         d="M-20 -86 C-4 -79 18 -79 32 -86 C37 -81 36 -73 31 -70 C16 -64 -4 -64 -19 -70 C-25 -74 -25 -82 -20 -86 Z"
         fill={C.scarf}
@@ -178,7 +178,7 @@ export const SantaGirl: React.FC<SantaGirlProps> = ({ frame, running, stride, le
       />
       <path d="M-9 -81 q1 5 0 11 M5 -79 q1 5 0 11 M19 -81 q1 5 0 11" stroke="#fff" strokeWidth={2.4} fill="none" opacity={0.8} />
 
-      {/* ---------- tay trước ---------- */}
+      {/* ---------- front arm ---------- */}
       <Arm x={24} y={-71} shoulder={armFront} elbow={elbowFront} />
     </g>
   );
@@ -222,16 +222,16 @@ const GirlDefs: React.FC = () => (
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * Khuôn mặt "bánh mochi": đỉnh rộng, má phúng phính, cằm tròn.
- * Khi quay 3/4 (turn → 1) cằm lệch về phía trước, má phía trước thon lại.
+ * "Mochi" face: wide top, chubby cheeks, round chin.
+ * In 3/4 view (turn → 1) the chin shifts forward and the far cheek slims down.
  */
 const facePath = (turn: number) =>
   `M-46 -122 C-46 -158 58 -158 58 -122 C58 ${-98 + 2 * turn} ${lerp(40, 50, turn)} -73 ${lerp(6, 22, turn)} -72 C${lerp(-28, -14, turn)} -73 -46 -96 -46 -122 Z`;
 const MOUTH_PATH = "M-4 -94 Q6 -91 16 -94 C17 -84 12 -79 6 -79 C0 -79 -5 -84 -4 -94 Z";
 
-/** Khối tóc sau – ngọn tóc hơi cong ra ngoài và bay về phía sau khi chạy. */
+/** Back hair mass – the tips curl outward slightly and trail behind when running. */
 const BackHair: React.FC<{ sway: number; turn: number }> = ({ sway, turn }) => {
-  const t = -sway * 1.4; // ngọn tóc lệch về phía sau (−x)
+  const t = -sway * 1.4; // hair tips trail backward (−x)
   const d = `M6 -182
     C52 -182 80 -152 76 -112
     C76 -92 80 -72 ${90 + t * 0.4} -54
@@ -244,11 +244,11 @@ const BackHair: React.FC<{ sway: number; turn: number }> = ({ sway, turn }) => {
     C-64 -58 -74 -54 ${-92 + t} -50
     C-80 -70 -74 -92 -72 -116
     C-72 -154 -40 -182 6 -182 Z`;
-  // quay 3/4 → thấy nhiều phần gáy hơn ở phía sau
+  // 3/4 view → more of the back of the head is visible
   return (
     <g transform={`translate(${-6 * turn} 0)`}>
       <path d={d} fill="url(#sg-hair)" stroke={C.hairLine} strokeWidth={2} />
-      {/* vài lọn tóc bên trong */}
+      {/* a few inner hair strands */}
       <path d={`M-56 -110 C-60 -90 -62 -72 ${-74 + t} -56`} stroke={C.hairDark} strokeWidth={1.6} fill="none" opacity={0.55} />
       <path d={`M-40 -100 C-42 -82 -42 -66 ${-46 + t} -50`} stroke={C.hairDark} strokeWidth={1.4} fill="none" opacity={0.45} />
       <path d={`M66 -104 C66 -86 70 -70 ${78 + t * 0.4} -58`} stroke={C.hairDark} strokeWidth={1.4} fill="none" opacity={0.45} />
@@ -257,9 +257,9 @@ const BackHair: React.FC<{ sway: number; turn: number }> = ({ sway, turn }) => {
 };
 
 /**
- * Tay áo choàng gồm 2 đoạn: cánh tay trên (xoay quanh vai) và cẳng tay (xoay quanh khuỷu).
- * Vẽ 2 lượt – lượt đầu tô màu viền to hơn một chút, lượt sau tô màu chính – để hai đoạn
- * liền một khối, không lộ đường nối ở khuỷu.
+ * Coat-sleeve arm made of 2 segments: upper arm (rotates at the shoulder) and forearm (rotates at the elbow).
+ * Drawn in 2 passes – first a slightly larger shape in the outline color, then the main fill – so the
+ * two segments read as one piece with no visible seam at the elbow.
  */
 const UPPER_LEN = 17;
 const UPPER_PATH = "M-6.5 -3 C-7.6 5 -7.8 12 -7.4 17 Q0 21.5 7.4 17 C7.8 12 7.6 5 6.5 -3 Q0 -6.5 -6.5 -3 Z";
@@ -283,17 +283,17 @@ const Arm: React.FC<{ x: number; y: number; shoulder: number; elbow: number; bac
     const strokeOf = (line: string) => (outline ? line : "none");
     return (
       <g>
-        {/* cánh tay trên */}
+        {/* upper arm */}
         <path d={UPPER_PATH} fill={fillOf(sleeve, C.coatLine)} stroke={strokeOf(C.coatLine)} strokeWidth={sw} />
         <g transform={`translate(0 ${UPPER_LEN - 2}) rotate(${elbow})`}>
-          {/* khớp khuỷu tròn để chỗ gập không bị gãy góc */}
+          {/* round elbow joint so the bend has no sharp corner */}
           <circle cx={0} cy={0} r={7.2} fill={fillOf(sleeve, C.coatLine)} stroke={strokeOf(C.coatLine)} strokeWidth={sw} />
-          {/* cẳng tay loe rộng */}
+          {/* flared forearm */}
           <path d={FORE_PATH} fill={fillOf(sleeve, C.coatLine)} stroke={strokeOf(C.coatLine)} strokeWidth={sw} />
-          {/* găng tay (ngón cái hướng về phía trước/lên trên) */}
+          {/* mitten (thumb points forward/up) */}
           <circle cx={0} cy={26} r={7.2} fill={fillOf(mitten, C.scarfDark)} stroke={strokeOf(C.scarfDark)} strokeWidth={sw * 0.8} />
           <ellipse cx={6.2} cy={22.5} rx={3.1} ry={3.7} transform="rotate(-20 6.2 22.5)" fill={fillOf(mitten, C.scarfDark)} stroke={strokeOf(C.scarfDark)} strokeWidth={sw * 0.8} />
-          {/* cổ tay lông */}
+          {/* fur cuff */}
           <path d={CUFF_PATH} fill={fillOf(cuff, C.furShade)} stroke={strokeOf(C.furShade)} strokeWidth={sw * 0.8} />
         </g>
       </g>
@@ -304,7 +304,7 @@ const Arm: React.FC<{ x: number; y: number; shoulder: number; elbow: number; bac
     <g transform={`translate(${x} ${y}) rotate(${shoulder})`}>
       {shape(true)}
       {shape(false)}
-      {/* nếp gấp nhẹ ở khuỷu khi gập sâu */}
+      {/* subtle elbow crease when bent deeply */}
       <path
         d="M-5 14 Q0 17.5 5 14"
         stroke={C.coatLine}
@@ -316,7 +316,7 @@ const Arm: React.FC<{ x: number; y: number; shoulder: number; elbow: number; bac
   );
 };
 
-/** Chân ngắn, bốt tròn có viền lông. */
+/** Short legs, round boots with fur trim. */
 const Leg: React.FC<{ x: number; y: number; angle: number; back?: boolean }> = ({ x, y, angle, back }) => (
   <g transform={`translate(${x} ${y}) rotate(${angle})`}>
     <path d="M-5.5 -2 C-6 8 -5 14 -4.5 18 L5 18 C5.5 13 6.5 7 5.5 -2 Z" fill={back ? "#2c2233" : C.stocking} />
@@ -332,7 +332,7 @@ const Leg: React.FC<{ x: number; y: number; angle: number; back?: boolean }> = (
 
 /* ------------------------------------------------------------------ */
 
-/** Mép dưới tóc mái: các điểm khía (lõm lên); giữa hai điểm là một lọn tóc phồng tròn xuống. */
+/** Lower edge of the bangs: notch points (dipping up); between two notches is a clump of hair that bulges down. */
 const BANG_NOTCHES: [number, number][] = [
   [63, -121],
   [47, -127],
@@ -348,7 +348,7 @@ const bangsPath = () => {
   let d = "M-62 -106 C-72 -156 -38 -186 6 -186 C52 -186 84 -156 74 -106";
   let prev: [number, number] = [74, -106];
   for (const n of BANG_NOTCHES) {
-    // lọn tóc phồng tròn xuống dưới giữa hai điểm khía
+    // hair clump bulging down between two notches
     const bulge = 7;
     d += ` C${prev[0] - 3} ${prev[1] + bulge} ${n[0] + 3} ${n[1] + bulge} ${n[0]} ${n[1]}`;
     prev = n;
@@ -358,7 +358,7 @@ const bangsPath = () => {
 };
 const BANGS_PATH = bangsPath();
 
-/** Bóng tóc đổ xuống trán (theo mép tóc mái, lệch xuống vài đơn vị). */
+/** Hair shadow on the forehead (follows the bangs edge, shifted down a few units). */
 const bangShadowPath = () => {
   let d = "M80 -100 L74 -100";
   let prev: [number, number] = [74, -100];
@@ -372,9 +372,9 @@ const bangShadowPath = () => {
 const BANG_SHADOW_PATH = bangShadowPath();
 
 /**
- * Vị trí các chi tiết trên mặt theo góc quay đầu.
- * Đầu xoay sang +x: đường giữa mặt dời sang phải, mắt phía xa (+x) sát mép mặt và bị co hẹp,
- * mắt phía gần (−x) gần như giữ nguyên, phía sau đầu (−x) lộ nhiều tóc hơn.
+ * Positions of the facial features for a given head turn.
+ * Turning toward +x: the face's center line moves right, the far eye (+x) moves to the edge of the face and narrows,
+ * the near eye (−x) stays almost the same, and more hair shows at the back of the head (−x).
  */
 const faceLayout = (turn: number) => ({
   nearEyeX: lerp(-14, 6, turn),
@@ -406,13 +406,13 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
           <path d={face} />
         </clipPath>
       </defs>
-      {/* mặt */}
+      {/* face */}
       <path d={face} fill="url(#sg-skin)" stroke={C.skinLine} strokeWidth={1.6} />
       <g clipPath="url(#sg-face-clip)">
         <g transform={`translate(${4 * turn} 0)`}>
           <path d={BANG_SHADOW_PATH} fill={C.skinShade} opacity={0.75} />
         </g>
-        {/* má hồng mờ */}
+        {/* soft blush */}
         <ellipse cx={L.nearBlushX} cy={-93} rx={L.nearBlushRx} ry={10.5} fill="url(#sg-blush)" />
         <ellipse cx={L.farBlushX} cy={-93} rx={L.farBlushRx} ry={10.5} fill="url(#sg-blush)" />
         <path
@@ -422,21 +422,21 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
           opacity={0.45}
         />
       </g>
-      {/* sống mũi nhỏ – chỉ hiện khi quay nghiêng */}
+      {/* tiny nose – only visible when the head is turned */}
       {turn > 0.05 && (
         <path d={`M${lerp(6, 33, turn)} -99 q2.5 2 0 3.5`} stroke={C.skinLine} strokeWidth={1.4} fill="none" opacity={0.75 * turn} />
       )}
 
       <Face expression={expression} layout={L} />
 
-      {/* tóc mái + đỉnh đầu */}
+      {/* bangs + top of the head */}
       <g transform={`translate(${4 * turn} 0) rotate(${-hairSway * 0.3} 6 -150)`}>
         <path d={BANGS_PATH} fill="url(#sg-hair)" stroke={C.hairLine} strokeWidth={2} />
-        {/* lọn tóc trên mái */}
+        {/* strands on the bangs */}
         {BANG_NOTCHES.slice(0, -1).map(([nx, ny], i) => (
           <path key={i} d={`M${nx} ${ny} C${nx + 1} ${ny - 10} ${nx + 3} ${ny - 18} ${nx + 6} ${ny - 26}`} stroke={C.hairDark} strokeWidth={1.4} fill="none" opacity={0.5} />
         ))}
-        {/* vài sợi tóc nhọn rủ xuống từ khe mái */}
+        {/* a few pointed wisps hanging from the gaps in the bangs */}
         {[1, 3, 5].map((i) => {
           const [nx, ny] = BANG_NOTCHES[i];
           return (
@@ -447,12 +447,12 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
             />
           );
         })}
-        {/* vòng sáng trên tóc */}
+        {/* hair highlight ring */}
         <path d="M-44 -150 C-30 -160 -10 -164 6 -163" stroke={C.hairLight} strokeWidth={5} fill="none" opacity={0.8} />
         <path d="M18 -163 C32 -162 46 -156 56 -148" stroke={C.hairLight} strokeWidth={4} fill="none" opacity={0.6} />
       </g>
 
-      {/* lọn tóc hai bên ôm mặt */}
+      {/* side locks framing the face */}
       <path
         d={`M-48 -126 C-62 -112 -62 -90 ${-58 + lockTip} -66 C-52 -78 -46 -96 -40 -118 Z`}
         fill="url(#sg-hair)"
@@ -468,7 +468,7 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
         transform={`translate(${4 * turn} 0)`}
       />
 
-      {/* ---------- mũ Noel ---------- */}
+      {/* ---------- Santa hat ---------- */}
       <g transform={`translate(${2 * turn} 0) rotate(-9 6 -176)`}>
         <g transform={`rotate(${tailSway} -4 -216)`}>
           <path
@@ -481,7 +481,7 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
         </g>
         <path d="M-42 -179 C-38 -206 -12 -222 16 -219 C36 -216 50 -200 54 -180 Z" fill="url(#sg-coat)" stroke={C.coatLine} strokeWidth={1.8} />
         <path d="M-42 -179 C-38 -206 -12 -222 16 -219 C0 -208 -8 -194 -10 -179 Z" fill={C.coatDark} opacity={0.3} />
-        {/* vành lông phồng */}
+        {/* puffy fur brim */}
         <path
           d="M-50 -170 C-53 -181 -38 -187 6 -187 C50 -187 64 -181 62 -170 C60 -164 50 -166 40 -167 C20 -170 -8 -170 -34 -167 C-44 -165 -49 -165 -50 -170 Z"
           fill={C.fur}
@@ -489,7 +489,7 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
           strokeWidth={1.8}
         />
         <path d="M-38 -173 C-18 -176 30 -176 50 -173" stroke={C.furShade} strokeWidth={2.4} fill="none" opacity={0.7} />
-        {/* nhành ô rô trang trí */}
+        {/* holly sprig decoration */}
         <path d="M40 -180 q8 -12 18 -6 q-6 2 -6 8 q-6 -4 -12 -2 Z" fill={C.scarf} stroke={C.scarfDark} strokeWidth={1} />
         <path d="M40 -180 q-12 -8 -6 -18 q2 6 8 6 q-4 6 -2 12 Z" fill={C.scarf} stroke={C.scarfDark} strokeWidth={1} />
         <circle cx={40} cy={-180} r={4} fill="#e8283c" />
@@ -500,7 +500,7 @@ const Head: React.FC<{ expression: Expression; hairSway: number; tailSway: numbe
   );
 };
 
-/** Quả bông mũ – vài hình tròn chồng nhau cho cảm giác xốp. */
+/** Hat pompom – a few overlapping circles for a fluffy feel. */
 const Pompom: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   <g transform={`translate(${x} ${y})`}>
     <circle r={12.5} fill={C.fur} stroke={C.furShade} strokeWidth={1.8} />
@@ -509,7 +509,7 @@ const Pompom: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   </g>
 );
 
-/** Mắt "><" vuốt nhọn hai đầu, dày ở góc. dir = 1 → ">" ; dir = -1 → "<". */
+/** "><" eye, tapered at both ends and thick at the corner. dir = 1 → ">" ; dir = -1 → "<". */
 const chevron = (cx: number, cy: number, dir: 1 | -1) => {
   const end = cx - dir * 11;
   const apex = cx + dir * 10;
@@ -517,7 +517,7 @@ const chevron = (cx: number, cy: number, dir: 1 | -1) => {
   return `M${end} ${cy - 10} Q${cx} ${cy - 5} ${apex} ${cy} Q${cx} ${cy + 5} ${end} ${cy + 10} Q${cx - dir * 2} ${cy + 4} ${inner} ${cy} Q${cx - dir * 2} ${cy - 4} ${end} ${cy - 10} Z`;
 };
 
-/** Co giãn một chi tiết theo chiều ngang quanh tâm của nó (dùng cho mắt bị nghiêng). */
+/** Scales a feature horizontally around its own center (used for foreshortened eyes). */
 const squeeze = (cx: number, sx: number) => `translate(${cx} 0) scale(${sx} 1) translate(${-cx} 0)`;
 
 const Face: React.FC<{ expression: Expression; layout: FaceLayout }> = ({ expression, layout: L }) => {
@@ -525,10 +525,10 @@ const Face: React.FC<{ expression: Expression; layout: FaceLayout }> = ({ expres
   if (expression === "happy") {
     return (
       <g>
-        {/* mắt >< */}
+        {/* >< eyes */}
         <path d={chevron(-14, -108, 1)} fill={C.line} stroke={C.line} strokeWidth={1.6} transform={`translate(${L.nearEyeX + 14} 0) ${squeeze(-14, L.nearEyeSx)}`} />
         <path d={chevron(28, -108, -1)} fill={C.line} stroke={C.line} strokeWidth={1.6} transform={`translate(${L.farEyeX - 28} 0) ${squeeze(28, L.farEyeSx)}`} />
-        {/* miệng cười há to */}
+        {/* wide open smile */}
         <g transform={mouthT}>
           <path d={MOUTH_PATH} fill={C.mouth} />
           <g clipPath="url(#sg-mouth-clip)">
@@ -550,13 +550,13 @@ const Face: React.FC<{ expression: Expression; layout: FaceLayout }> = ({ expres
         <g key={ex} transform={`translate(${x - ex} 0) ${squeeze(ex, sx)}`}>
           <ellipse cx={ex} cy={-105} rx={big ? 8.5 : 8} ry={ry} fill="url(#sg-iris)" />
           <ellipse cx={ex} cy={-105} rx={big ? 8.5 : 8} ry={ry} fill="none" stroke={C.line} strokeWidth={1.4} />
-          {/* hàng mi trên dày, cong */}
+          {/* thick, curved upper lashes */}
           <path d={`M${ex - 11} ${-105 - ry + 3} Q${ex} ${-105 - ry - 4} ${ex + 11} ${-105 - ry + 2}`} stroke={C.line} strokeWidth={3.4} fill="none" />
           <circle cx={ex + 2.5} cy={-110} r={3.4} fill="#fff" />
           <circle cx={ex - 3} cy={-99} r={1.7} fill="#fff" opacity={0.9} />
         </g>
       ))}
-      {/* lông mày */}
+      {/* eyebrows */}
       <g stroke={C.hairDark} strokeWidth={2.2} fill="none" opacity={0.8}>
         <path
           d={big ? "M-21 -128 Q-13 -133 -5 -129" : "M-21 -126 Q-13 -124 -5 -127"}
