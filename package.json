@@ -1,0 +1,25 @@
+{
+  "name": "christmas-loading-screen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Now Loading - Christmas edition, made with Remotion",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render LoadingScreen out/loading.mp4",
+    "render:gingerbread": "remotion render LoadingScreen out/loading-gingerbread.mp4 --props='{\"target\":\"gingerbread\"}'",
+    "render:present": "remotion render LoadingScreen out/loading-present.mp4 --props='{\"target\":\"present\"}'",
+    "render:webm": "remotion render LoadingScreen out/loading.webm --codec=vp9",
+    "still": "remotion still LoadingScreen out/still.png --frame=1200",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

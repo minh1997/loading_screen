@@ -1,0 +1,228 @@
+/**
+ * Kịch bản chuyển động (đơn vị: frame @ 60fps, tổng 1800 frame = 30s).
+ *
+ *   0 – 120   Cảnh tĩnh, tuyết rơi, chữ "Now Loading".
+ * 120 – 500   Mục tiêu (ngôi sao…) rơi xuống từ góc phải, nảy tưng tưng sang trái rồi biến mất.
+ * 500 – 760   Cô bé Santa chạy vào từ bên phải, đuổi theo.
+ * 760 – 900   Mất dấu → đứng lại, ngó trái ngó phải, hiện "?".
+ * 820 – 960   Mục tiêu quay lại từ bên trái, nhảy vọt qua đầu cô bé → "!".
+ * 960 – 1380  Rượt đuổi sang phải (có một cú nhảy vồ hụt), cả hai ra khỏi khung.
+ * 1480 – 1770 Rượt đuổi thu nhỏ trên ngọn đồi phía xa (phải → trái).
+ * 1770 – 1800 Trống, quay về đầu vòng lặp.
+ */
+import { Easing, interpolate } from "remotion";
+import { FAR_GROUND_Y, GROUND_Y, WIDTH } from "./constants";
+
+export type Facing = 1 | -1; // 1 = nhìn sang phải, -1 = sang trái
+
+export type Expression = "happy" | "look" | "surprised";
+
+export interface GirlPose {
+  visible: boolean;
+  x: number;
+  y: number; // vị trí chân
+  scale: number;
+  facing: Facing;
+  running: boolean;
+  /** 0..1 – đang nhảy vồ (tay giơ lên) */
+  leap: number;
+  expression: Expression;
+  bubble: "" | "?" | "!";
+  bubbleProgress: number; // 0..1 dùng cho hiệu ứng pop
+  /** tốc độ chu kỳ chạy (frame / sải chân) */
+  stride: number;
+  layer: "front" | "far";
+}
+
+export interface TargetPose {
+  visible: boolean;
+  x: number;
+  y: number; // tâm của vật
+  rotation: number;
+  scale: number;
+  facing: Facing;
+  /** có đang chạm đất không (để làm hiệu ứng bẹp/bụi tuyết) */
+  squash: number;
+  layer: "front" | "far";
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Nảy nhiều nhịp theo parabol giữa hai điểm. */
+const hop = (
+  frame: number,
+  start: number,
+  end: number,
+  x0: number,
+  x1: number,
+  hops: number,
+  height: number,
+  groundY: number,
+) => {
+  const p = clamp01((frame - start) / (end - start));
+  const local = p * hops;
+  const k = Math.min(Math.floor(local), hops - 1);
+  const f = local - k;
+  const h = height * (k % 2 === 0 ? 1 : 0.78);
+  const y = groundY - 4 * f * (1 - f) * h;
+  // độ bẹp khi chạm đất
+  const edge = Math.min(f, 1 - f);
+  const squash = edge < 0.06 ? 1 - edge / 0.06 : 0;
+  return { x: lerp(x0, x1, p), y, p, squash };
+};
+
+const OFF_LEFT = -260;
+const OFF_RIGHT = WIDTH + 260;
+const TARGET_LIFT = 62; // tâm vật cao hơn mặt đất
+
+export const getTargetPose = (frame: number): TargetPose => {
+  const hidden: TargetPose = {
+    visible: false,
+    x: 0,
+    y: 0,
+    rotation: 0,
+    scale: 1,
+    facing: 1,
+    squash: 0,
+    layer: "front",
+  };
+  const g = GROUND_Y - TARGET_LIFT;
+
+  // 1) Rơi xuống từ góc phải trên
+  if (frame >= 120 && frame < 190) {
+    const p = (frame - 120) / 70;
+    const x = lerp(WIDTH + 140, 1620, p);
+    const y = lerp(260, g, Easing.in(Easing.quad)(p));
+    return { ...hidden, visible: true, x, y, rotation: -p * 540, facing: -1 };
+  }
+  // 2) Nảy sang trái và ra khỏi khung
+  if (frame >= 190 && frame < 500) {
+    const h = hop(frame, 190, 500, 1620, OFF_LEFT, 6, 200, g);
+    return {
+      ...hidden,
+      visible: true,
+      x: h.x,
+      y: h.y,
+      rotation: -540 - (frame - 190) * 4,
+      facing: -1,
+      squash: h.squash,
+    };
+  }
+  // 3) Quay lại từ bên trái, nhảy vọt qua đầu cô bé (đứng ở x=760)
+  if (frame >= 830 && frame < 960) {
+    if (frame < 900) {
+      const h = hop(frame, 830, 900, OFF_LEFT, 480, 2, 150, g);
+      return { ...hidden, visible: true, x: h.x, y: h.y, rotation: (frame - 830) * 5, squash: h.squash };
+    }
+    const h = hop(frame, 900, 960, 480, 1080, 1, 300, g);
+    return { ...hidden, visible: true, x: h.x, y: h.y, rotation: 350 + (frame - 900) * 9, squash: h.squash };
+  }
+  // 4) Rượt đuổi sang phải
+  if (frame >= 960 && frame < 1380) {
+    // cú nhảy cao né cú vồ của cô bé (frame 1110–1180)
+    if (frame >= 1110 && frame < 1180) {
+      const h = hop(frame, 1110, 1180, 1460, 1720, 1, 320, g);
+      return { ...hidden, visible: true, x: h.x, y: h.y, rotation: 890 + (frame - 960) * 6, squash: h.squash };
+    }
+    const seg = frame < 1110 ? hop(frame, 960, 1110, 1080, 1460, 3, 170, g) : hop(frame, 1180, 1380, 1720, OFF_RIGHT, 3, 170, g);
+    return { ...hidden, visible: true, x: seg.x, y: seg.y, rotation: 890 + (frame - 960) * 6, squash: seg.squash };
+  }
+  // 5) Rượt đuổi thu nhỏ trên đồi xa (phải → trái)
+  if (frame >= 1480 && frame < 1770) {
+    const s = 0.34;
+    const h = hop(frame, 1480, 1770, WIDTH + 80, -80, 9, 120, FAR_GROUND_Y - TARGET_LIFT * s);
+    return {
+      ...hidden,
+      visible: true,
+      x: h.x,
+      y: h.y,
+      rotation: -(frame - 1480) * 5,
+      scale: s,
+      facing: -1,
+      squash: h.squash,
+      layer: "far",
+    };
+  }
+  return hidden;
+};
+
+export const getGirlPose = (frame: number): GirlPose => {
+  const base: GirlPose = {
+    visible: false,
+    x: 0,
+    y: GROUND_Y,
+    scale: 1,
+    facing: -1,
+    running: true,
+    leap: 0,
+    expression: "happy",
+    bubble: "",
+    bubbleProgress: 0,
+    stride: 26,
+    layer: "front",
+  };
+
+  // Chạy vào từ bên phải, giảm tốc khi tới x = 760
+  if (frame >= 500 && frame < 760) {
+    const p = (frame - 500) / 260;
+    const x = interpolate(p, [0, 1], [OFF_RIGHT, 760], { easing: Easing.out(Easing.quad) });
+    return { ...base, visible: true, x, facing: -1, stride: p > 0.85 ? 34 : 26 };
+  }
+  // Đứng lại, ngó nghiêng tìm kiếm
+  if (frame >= 760 && frame < 960) {
+    let facing: Facing = -1;
+    if (frame >= 800 && frame < 845) facing = 1;
+    if (frame >= 845 && frame < 880) facing = -1;
+    if (frame >= 900) facing = 1; // quay theo mục tiêu vừa nhảy qua
+    const bubble: GirlPose["bubble"] = frame < 885 ? "?" : "!";
+    const bubbleStart = frame < 885 ? 770 : 885;
+    const surprised = frame >= 885;
+    // nhún nhẹ khi giật mình
+    const jumpP = clamp01((frame - 885) / 22);
+    const y = GROUND_Y - (frame >= 885 && frame < 907 ? 4 * jumpP * (1 - jumpP) * 60 : 0);
+    return {
+      ...base,
+      visible: true,
+      x: 760,
+      y,
+      facing,
+      running: false,
+      expression: surprised ? "surprised" : "look",
+      bubble: frame >= 770 && frame < 950 ? bubble : "",
+      bubbleProgress: clamp01((frame - bubbleStart) / 14),
+    };
+  }
+  // Rượt đuổi sang phải (+ cú nhảy vồ)
+  if (frame >= 960 && frame < 1420) {
+    const x = interpolate(frame, [960, 1420], [760, OFF_RIGHT + 60]);
+    const leapP = clamp01((frame - 1100) / 70);
+    const leaping = frame >= 1100 && frame < 1170;
+    const y = GROUND_Y - (leaping ? 4 * leapP * (1 - leapP) * 160 : 0);
+    return {
+      ...base,
+      visible: true,
+      x: leaping ? x + Math.sin(leapP * Math.PI) * 80 : x,
+      y,
+      facing: 1,
+      leap: leaping ? Math.sin(leapP * Math.PI) : 0,
+      running: !leaping,
+      stride: 22,
+    };
+  }
+  // Rượt đuổi thu nhỏ ở hậu cảnh
+  if (frame >= 1510 && frame < 1800) {
+    const x = interpolate(frame, [1510, 1800], [WIDTH + 80, -120]);
+    return {
+      ...base,
+      visible: true,
+      x,
+      y: FAR_GROUND_Y,
+      scale: 0.34,
+      facing: -1,
+      stride: 18,
+      layer: "far",
+    };
+  }
+  return base;
+};
